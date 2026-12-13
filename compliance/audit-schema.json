@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NCS Audit Record",
+  "type": "object",
+  "required": ["ts", "event_type", "payload", "prev_hash", "hash"],
+  "properties": {
+    "ts":         { "type": "number" },
+    "event_type": { "type": "string", "enum": ["verdict","action_executed","action_queued","vault_snapshot","key_rotation","twin_simulation"] },
+    "payload":    { "type": "object" },
+    "prev_hash":  { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "hash":       { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
