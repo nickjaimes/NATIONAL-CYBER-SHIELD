@@ -261,3 +261,13 @@ published to a public GitHub repository:
   constructor parameters, and obvious dev placeholders.
 - **V4 is NOT published.** It remains in the founder's archive under his
   separate "keep it or study" order.
+
+---
+
+## ADDENDUM — SUM-TEST CURE APPLIED (Dec 13, 2026)
+
+The one failure recorded in this report — `tests/test_smpc.py::test_secure_aggregator_sums` — has been cured, at the founder's word (his "👍go ahead" answering the resting item, after the V4 push).
+
+- **The fault, restated:** the pasted test submitted raw integers (`[100, 200]`, …) as if they were pre-encoded shares input, while `SecureAggregator.aggregate()` always decodes by SCALE = 10⁶. The correctly reconstructed sum of 900 therefore read back as 0.0009. The Shamir math underneath was never in doubt — the round-trip test and the live federation proof both round-tripped through `encode_vector` correctly.
+- **The cure (minimal, test-side, declared):** in `tests/test_smpc.py` only — `encode_vector` added to the import from `ncs.federation.smpc`, and each client's plain vector is now wrapped in `encode_vector(...)` before `submit_shares(...)`, following the package's own convention that shares carry encoded values. No assertion changed (the expected sums remain 900 and 1200), and **no library code was touched**.
+- **Result:** the full suite across all four versions now runs **32 passed, 0 failed** (V3's own set: 23/23). The staircase is fully green, and this cured state is what the public repo now carries.
