@@ -1,0 +1,13 @@
+# PLACEHOLDER — created by the build crew; no code in this package reads this file.
+# The package configures logging in code (src/ncs/core/logging.py, structlog JSON).
+version: 1
+formatters:
+  json:
+    format: "%(message)s"
+handlers:
+  console:
+    class: StreamHandler
+    formatter: json
+root:
+  level: INFO
+  handlers: [console]
