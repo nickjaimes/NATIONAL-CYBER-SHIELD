@@ -58,15 +58,20 @@ founder's machine before this release. The full reports are in this repo
   which failed one test on graphs of 4+ nodes. A one-line shape fix was
   identified, held for the founder's word, then applied and recorded in
   the V2 report's addendum; the suite then went fully green.
-- **V3: 22 passed, 1 failed.** The one failure is named, not hidden:
+- **V3: 23 passed, 0 failed** — after one declared cure. As pasted, V3
+  scored 22 of 23; the one failure was named, not hidden:
   `test_secure_aggregator_sums` — a scale-convention mismatch between the
-  pasted test (which submits raw integers) and the pasted aggregator
-  (which always decodes by 10⁶), so a correct sum of 900 returns as
-  0.0009. The Shamir secret-sharing math underneath is proven sound by
-  the round-trip test and by the live federation proof (the SMPC sum
-  faithfully totalled every client including a Byzantine one, while the
-  robust trimmed mean discarded the poison). A one-line-class cure
-  exists on either side and awaits the founder's word.
+  pasted test (which submitted raw integers as if pre-encoded) and the
+  pasted aggregator (which always decodes by 10⁶), so a correct sum of
+  900 returned as 0.0009. The Shamir secret-sharing math underneath was
+  proven sound by the round-trip test and by the live federation proof
+  (the SMPC sum faithfully totalled every client including a Byzantine
+  one, while the robust trimmed mean discarded the poison). The cure was
+  minimal and test-side, applied at the founder's word: the test now
+  encodes each client's vector with `encode_vector` before splitting
+  into shares, following the package's own convention — no assertion
+  changed, no library code touched. It is recorded in the V3 report's
+  addendum.
 - **V4: 9 passed, 0 failed** — after three minimal declared cures. As
   pasted, V4 scored 7 of 9: the two failures were the exact ones the
   founder's read-through study predicted, confirmed by execution (the
@@ -77,9 +82,7 @@ founder's machine before this release. The full reports are in this repo
   a shared-aggregator wiring fix (including a declared test-side wiring
   fix; no assertion changed), and one determinism condition in the
   attacker — are recorded in the V4 report. **Full suite across all
-  four versions: 31 passed, 1 failed**, and the one failure is still
-  the pre-existing V3 `test_secure_aggregator_sums` above, left exactly
-  as it stands, its cure awaiting the founder's word.
+  four versions: 32 passed, 0 failed** — the staircase is fully green.
 
 ## Declared skips and limits
 
