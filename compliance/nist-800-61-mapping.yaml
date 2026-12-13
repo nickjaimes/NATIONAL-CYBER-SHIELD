@@ -1,0 +1,29 @@
+framework: NIST SP 800-61r3
+organization: National Cyber Shield & Recovery
+version: 2.0
+
+phases:
+  PREPARATION:
+    controls:
+      - policy-gate
+      - immutable-vault
+      - key-rotation
+    evidence: ["./data/audit.log", "./data/vault/manifest.jsonl"]
+  DETECTION_AND_ANALYSIS:
+    controls:
+      - multi-modal-fusion
+      - novelty-calibration
+      - llm-triage
+    evidence: ["./data/verdicts.jsonl"]
+  CONTAINMENT_ERADICATION_RECOVERY:
+    controls:
+      - digital-twin-simulation
+      - verified-pit-restore
+      - air-gap-enforcement
+    evidence: ["./data/vault/", "./data/twin-sim.jsonl"]
+  POST_INCIDENT_ACTIVITY:
+    controls:
+      - hash-chained-audit
+      - redteam-regression
+      - lessons-learned
+    evidence: ["./data/audit.log"]
