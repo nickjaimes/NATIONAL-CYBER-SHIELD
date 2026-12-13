@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ncs-api, namespace: ncs }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: ncs-api } }
+  template:
+    metadata: { labels: { app: ncs-api } }
+    spec:
+      containers:
+        - name: api
+          image: ncs/api:0.1.0
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: ncs-config }
+          resources:
+            requests: { cpu: "200m", memory: "256Mi" }
+            limits:   { cpu: "1",    memory: "1Gi"    }
