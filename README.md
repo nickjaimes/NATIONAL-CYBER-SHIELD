@@ -33,15 +33,21 @@ honestly labelled, honestly tested — not a deployed national system.
   a continuous autonomous red team that synthesises its own defence
   rules, SOAR bridges (Tines, Cortex XSOAR, ServiceNow), and an MLflow
   model registry with evaluation-gated promotion.
-
-V4 exists as a studied design package and is **not** in this repository.
+- **V4 — the anchor and the arena.** A sealed audit log whose hash chain
+  is checkpointed with a Merkle root and anchored outside the log
+  itself, federated LoRA fine-tuning over the V3 secret-sharing
+  plumbing, per-class poisoning detection (ICS trust scoring), a
+  cyber-range digital twin where a deterministic attacker rehearses
+  against a modelled network, and a STIX/TAXII 2.1 server that
+  publishes every verdict as threat intelligence — with an anchored
+  executor that seals each gated action into the audit chain.
 
 ## The honest test record
 
 Every version was installed in a clean environment and test-fired on the
 founder's machine before this release. The full reports are in this repo
 (`BUILD-TEST-REPORT.md`, `BUILD-TEST-REPORT-V2.md`,
-`BUILD-TEST-REPORT-V3.md`).
+`BUILD-TEST-REPORT-V3.md`, `BUILD-TEST-REPORT-V4.md`).
 
 - **V1: 6 passed, 0 failed.** Live API proof: the sample attack event
   scored CRITICAL 1.0, and the zero-trust gate queued both response
@@ -61,6 +67,19 @@ founder's machine before this release. The full reports are in this repo
   faithfully totalled every client including a Byzantine one, while the
   robust trimmed mean discarded the poison). A one-line-class cure
   exists on either side and awaits the founder's word.
+- **V4: 9 passed, 0 failed** — after three minimal declared cures. As
+  pasted, V4 scored 7 of 9: the two failures were the exact ones the
+  founder's read-through study predicted, confirmed by execution (the
+  LoRA clients each submitted shares to their own private aggregator,
+  so the shared aggregate came back empty; and the cyber-range
+  attacker's forced first step hit an edge with no vulnerability, so
+  the crown jewel was never reached). The cures — one topology line,
+  a shared-aggregator wiring fix (including a declared test-side wiring
+  fix; no assertion changed), and one determinism condition in the
+  attacker — are recorded in the V4 report. **Full suite across all
+  four versions: 31 passed, 1 failed**, and the one failure is still
+  the pre-existing V3 `test_secure_aggregator_sums` above, left exactly
+  as it stands, its cure awaiting the founder's word.
 
 ## Declared skips and limits
 
@@ -80,6 +99,29 @@ founder's machine before this release. The full reports are in this repo
 - **Docker / Kubernetes were not run**; the packaging files ship as
   written. The federated-learning aggregator *service* is likewise
   untested (the client and DP mechanics are unit-tested).
+- **V4's orchestrator wiring is an implementation, not the paste:** the
+  package's V4 orchestrator section arrived as a non-runnable sketch,
+  so it was implemented as `src/ncs/recovery/orchestrator_v4.py`
+  (subclassing the V3 orchestrator) instead of overwriting the working
+  V3 file, and its sealed audit log lives on its own path
+  (`./data/audit_v4.log`) so it cannot corrupt the V2 compliance log
+  that shares the sketch's path. Both decisions are declared in the
+  V4 report.
+- **V4's heavyweights were skipped too:** torch / peft / transformers
+  were not installed, so the LoRA path ran its designed fallback (no
+  real adapter weights — the federation round-trips DP noise around a
+  zero vector, proving the plumbing, not the training), and medallion
+  was not installed because the TAXII server is hand-rolled FastAPI
+  and never imports it.
+- **V4's anchors are partly stubs, labelled as such:** only the file
+  anchor actually persists anything, and it persists to the same
+  filesystem — a simulated external domain. The OpenTimestamps and
+  blockchain anchors return fabricated proofs, exactly as their own
+  docstrings say.
+- **V4's sealed audit log is single-session by design:** its chain
+  head lives in process memory, so a fresh instance appending to an
+  existing log forks the chain. This limit was found in the study,
+  observed live during the V4 proofs, and stands uncured, as studied.
 - **Privacy note, in the open:** as written, the SMPC aggregator holds
   every client's full share set and reconstructs each update before
   summing. The shares guard against a below-threshold share-holder, not
@@ -105,16 +147,17 @@ founder's machine before this release. The full reports are in this repo
 
 - `src/ncs/` — the engine (ingestion, modalities, fusion, agents, llm,
   recovery, federation, debate, redteam, soar, siem, registry, policy,
-  compliance, api, dashboard)
-- `tests/` — the pytest suites for V1, V2, and V3
-- `scripts/` — red-team, debate, federation-round, and seed runners
+  compliance, api, dashboard, anchoring, cyberrange, taxii)
+- `tests/` — the pytest suites for V1 through V4
+- `scripts/` — red-team, debate, federation-round, anchored-audit,
+  federated-LoRA, cyber-range, TAXII, and seed runners
 - `config/` — starter configuration (placeholder values)
 - `compliance/` — NIST 800-61 mapping, audit schema, key-rotation runbook
 - `deploy/` — Dockerfile(s) and Kubernetes manifests
 - `docs/` — architecture, API, deployment, and security notes
 - `v1-archive/` — the V1 originals preserved when V2/V3 replaced them
-- `requirements.txt`, `requirements-v2.txt`, `requirements-v3.txt` —
-  the pinned dependency sets, exactly as tested
+- `requirements.txt`, `requirements-v2.txt`, `requirements-v3.txt`,
+  `requirements-v4.txt` — the pinned dependency sets, exactly as tested
 
 ## Run the tests
 
