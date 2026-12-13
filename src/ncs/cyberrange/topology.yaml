@@ -1,0 +1,15 @@
+nodes:
+  - { id: gw,   zone: edge,   criticality: low }
+  - { id: fw1,  zone: edge,   criticality: med }
+  - { id: app1, zone: dmz,    criticality: high }
+  - { id: app2, zone: dmz,    criticality: high }
+  - { id: db1,  zone: core,   criticality: crown_jewel }
+  - { id: db2,  zone: core,   criticality: crown_jewel }
+edges:
+  - { src: gw, dst: fw1, vuln: "CVE-2024-0000" }
+  - { src: fw1, dst: app1, vuln: "CVE-2024-0001" }
+  - { src: fw1, dst: app2, vuln: null }
+  - { src: app1, dst: db1 }
+  - { src: app2, dst: db2 }
+mission:
+  crown_jewel: db1
