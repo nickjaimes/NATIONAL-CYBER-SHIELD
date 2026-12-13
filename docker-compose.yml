@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ncs
+      POSTGRES_PASSWORD: ncs
+      POSTGRES_DB: ncs
+    volumes: [ "db_data:/var/lib/postgresql/data" ]
+  cache:
+    image: redis:7
+  api:
+    build: { context: ., dockerfile: deploy/Dockerfile }
+    env_file: .env
+    ports: [ "8080:8080" ]
+    depends_on: [ db, cache ]
+    volumes: [ "./data:/app/data" ]
+  edge-network:
+    build: { context: ., dockerfile: deploy/Dockerfile.edge }
+    env_file: .env
+    command: python -m ncs.ingestion.network_tap --mode edge
+    depends_on: [ api ]
+  aggregator:
+    build: { context: ., dockerfile: deploy/Dockerfile }
+    command: uvicorn ncs.federation.aggregator:app --host 0.0.0.0 --port 8090
+    ports: [ "8090:8090" ]
+volumes:
+  db_data:
