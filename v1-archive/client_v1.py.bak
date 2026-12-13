@@ -1,0 +1,14 @@
+import httpx, numpy as np
+from ncs.core.config import get_settings
+
+class FLClient:
+    def __init__(self, aggregator: str | None = None):
+        self.aggregator = aggregator or get_settings().fed_aggregator
+
+    async def push(self, client_id: str, weights: np.ndarray, n: int):
+        async with httpx.AsyncClient() as c:
+            r = await c.post(f"{self.aggregator}/update",
+                             json={"client_id": client_id,
+                                   "weights": weights.tolist(),
+                                   "n_samples": n})
+            return r.json()
