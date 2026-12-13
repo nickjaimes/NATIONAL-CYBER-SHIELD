@@ -1,0 +1,11 @@
+stix2==3.0.1
+taxii2-client==2.3.0
+medallion==0.5.0
+cryptography==42.0.8
+networkx==3.3
+fastapi==0.111.0
+uvicorn==0.30.1
+websockets==12.0
+torch==2.3.1
+peft==0.12.0
+transformers==4.42.4
