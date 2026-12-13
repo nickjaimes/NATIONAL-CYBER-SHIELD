@@ -1,0 +1,51 @@
+from ncs.agents.detection_agent import DetectionAgent
+from ncs.agents.llm_investigator import LLMInvestigatorAgent
+from ncs.agents.recovery_planner import RecoveryPlanner
+from ncs.agents.executor import Executor
+from ncs.core.events import RawEvent
+from ncs.policy.gate import PolicyGate
+from ncs.recovery.digital_twin import DigitalTwin
+from ncs.recovery.vault import ImmutableVault
+from ncs.compliance.audit import AuditLog
+from ncs.siem.base import SIEMSink
+from ncs.core.logging import get_logger
+
+log = get_logger("orchestrator")
+
+
+class Orchestrator:
+    def __init__(self, vault: ImmutableVault, twin: DigitalTwin,
+                 siem: list[SIEMSink] | None = None,
+                 audit: AuditLog | None = None):
+        self.detection = DetectionAgent()
+        self.investigation = LLMInvestigatorAgent()
+        self.planner = RecoveryPlanner(twin)
+        self.gate = PolicyGate()
+        self.executor = Executor(self.gate)
+        self.siem = siem or []
+        self.audit = audit or AuditLog("./data/audit.log")
+        self.verdicts = []
+
+    async def process(self, event: RawEvent) -> dict:
+        signals = await self.detection.handle(event)
+        result = await self.investigation.handle(signals)
+        if result is None:
+            return {"event_id": event.id, "status": "no_action"}
+        verdict, narrative = result
+        self.verdicts.append(verdict)
+        self.audit.append("verdict", verdict.model_dump())
+
+        # fan out to SIEM
+        for sink in self.siem:
+            try:
+                await sink.emit(verdict, signals)
+            except Exception as e:
+                log.warning("siem_failed", sink=sink.name, err=str(e))
+
+        plan = await self.planner.handle(verdict)
+        self.audit.append("twin_simulation", plan["twin_simulation"])
+        execution = await self.executor.handle(plan)
+        for r in execution["results"]:
+            self.audit.append(f"action_{r['status']}", {"action": r["action"]})
+
+        return {"verdict": verdict.model_dump(), "plan": plan, "execution": execution}
