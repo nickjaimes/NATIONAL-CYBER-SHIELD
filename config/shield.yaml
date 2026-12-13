@@ -1,0 +1,8 @@
+# PLACEHOLDER — created by the build crew; no code in this package reads this file.
+# Sensible starter values mirroring src/ncs/core/config.py defaults.
+shield:
+  env: dev
+  novelty_threshold: 0.55
+  auto_execute_max_risk: 0.35
+  vault_path: ./data/vault
+  twin_path: ./data/twin
